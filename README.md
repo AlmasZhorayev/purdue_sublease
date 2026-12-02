@@ -36,29 +36,45 @@ There are plenty of listings. What's missing:
 | Scam flags | Rule-based risk signals shown on each listing, plus user reports |
 | Verification | Purdue email verification, with an optional "lease office confirmed" badge |
 
-## Tech stack (initial)
+## Tech stack
 
 - **App:** Next.js 16 (App Router) + TypeScript + Tailwind CSS 4
 - **Database:** PostgreSQL via Prisma 7 (`pg` driver adapter)
 - **Auth:** Purdue email (`@purdue.edu`) magic link
 - **Maps/distance:** a routing API for walk, bike, and bus times to campus buildings
 
-## Getting started
+## Running the demo
 
-Requires Node 20+ and a PostgreSQL database.
+The demo runs on built-in sample data (23 fictional listings, a few of them deliberately scammy), so it needs **no database**.
 
 ```bash
-# 1. Install dependencies (also generates the Prisma client)
 npm install
+npm run dev        # open http://localhost:3000
+```
 
-# 2. Configure environment
+For a presentation, use the production build. It's faster and has no dev badge in the corner:
+
+```bash
+npm run build
+npm start          # open http://localhost:3000
+```
+
+### Demo walkthrough (about 3 minutes)
+
+1. **Home (`/`).** The problem, the honest pitch (Purdue OCH already lists subleases, so we compete on matching and trust), and live stats.
+2. **Find my match (`/match`).** Change the budget slider, pick buildings (WALC, ARMS, ...) and roommate gender. Results re-rank live with a 0–100 score and the reasons for it.
+3. **Point out the scams.** They land at the bottom with scores around 15. Tick "Hide high-risk listings" to drop them entirely.
+4. **Open a flagged listing (`/listings/l18`).** Every flag is explained: price 62% below market, wire transfer, "I'm abroad, keys by mail."
+5. **Open a good listing (`/listings/l01`).** All-in cost breakdown with the lister's $100/mo incentive, walking times, and "lease office approved."
+6. **Browse (`/listings`).** Structured filters. Sorted by newest, the scams show up first because they were posted today, which is exactly why flags matter.
+
+## Full setup (database)
+
+The data model and Prisma client are ready for when listings move into PostgreSQL.
+
+```bash
 cp .env.example .env   # then set DATABASE_URL
-
-# 3. Create the database tables
-npm run db:migrate
-
-# 4. Run the dev server at http://localhost:3000
-npm run dev
+npm run db:migrate     # create the tables
 ```
 
 No local Postgres? `npx prisma dev` starts one in your terminal.
@@ -76,15 +92,22 @@ No local Postgres? `npx prisma dev` starts one in your terminal.
 
 ```
 .
-├── docs/                 # product notes, scam-flag rules
-├── prisma/schema.prisma  # data model (User, Listing, SeekerProfile, Report)
-├── prisma.config.ts      # Prisma CLI config (reads DATABASE_URL from .env)
+├── docs/                    # product notes, scam-flag rules
+├── prisma/schema.prisma     # data model (User, Listing, SeekerProfile, Report)
 └── src/
-    ├── app/              # Next.js routes and pages
+    ├── app/
+    │   ├── page.tsx         # home / pitch
+    │   ├── listings/        # browse + listing detail pages
+    │   └── match/           # matcher
+    ├── components/          # ListingCard, RiskBadge, header/footer
+    ├── data/                # sample listings + campus buildings (demo only)
     ├── lib/
-    │   ├── db.ts         # shared Prisma client
-    │   └── scam-flags.ts # flag codes and labels
-    └── generated/prisma/ # generated client (git-ignored)
+    │   ├── matching.ts      # match scoring
+    │   ├── scam-flags.ts    # scam-flag rules + risk score
+    │   ├── market.ts        # comparable-rent median
+    │   ├── geo.ts           # walking / biking time estimates
+    │   └── db.ts            # shared Prisma client (not used by the demo yet)
+    └── generated/prisma/    # generated client (git-ignored)
 ```
 
 ## Docs
