@@ -38,40 +38,53 @@ There are plenty of listings. What's missing:
 
 ## Tech stack (initial)
 
-- **App:** Next.js (App Router) + TypeScript
-- **Database:** PostgreSQL via Prisma
+- **App:** Next.js 16 (App Router) + TypeScript + Tailwind CSS 4
+- **Database:** PostgreSQL via Prisma 7 (`pg` driver adapter)
 - **Auth:** Purdue email (`@purdue.edu`) magic link
 - **Maps/distance:** a routing API for walk, bike, and bus times to campus buildings
 
 ## Getting started
 
-> The app hasn't been scaffolded yet. These steps describe the intended setup.
+Requires Node 20+ and a PostgreSQL database.
 
 ```bash
-# 1. Install dependencies
+# 1. Install dependencies (also generates the Prisma client)
 npm install
 
 # 2. Configure environment
-cp .env.example .env.local   # then fill in values
+cp .env.example .env   # then set DATABASE_URL
 
-# 3. Set up the database
-npx prisma migrate dev
+# 3. Create the database tables
+npm run db:migrate
 
-# 4. Run the dev server
+# 4. Run the dev server at http://localhost:3000
 npm run dev
 ```
 
-## Project layout (planned)
+No local Postgres? `npx prisma dev` starts one in your terminal.
+
+| Script | What it does |
+| --- | --- |
+| `npm run dev` | Dev server |
+| `npm run build` / `npm start` | Production build / server |
+| `npm run lint` | ESLint |
+| `npm run db:migrate` | Create and apply a migration after editing `prisma/schema.prisma` |
+| `npm run db:generate` | Regenerate the Prisma client |
+| `npm run db:studio` | Browse the database in Prisma Studio |
+
+## Project layout
 
 ```
 .
-├── docs/            # product notes, scam-flag rules, data model
-├── prisma/          # schema and migrations
-├── src/
-│   ├── app/         # Next.js routes and pages
-│   ├── lib/         # matching, scam scoring, distance helpers
-│   └── components/
-└── tests/
+├── docs/                 # product notes, scam-flag rules
+├── prisma/schema.prisma  # data model (User, Listing, SeekerProfile, Report)
+├── prisma.config.ts      # Prisma CLI config (reads DATABASE_URL from .env)
+└── src/
+    ├── app/              # Next.js routes and pages
+    ├── lib/
+    │   ├── db.ts         # shared Prisma client
+    │   └── scam-flags.ts # flag codes and labels
+    └── generated/prisma/ # generated client (git-ignored)
 ```
 
 ## Docs

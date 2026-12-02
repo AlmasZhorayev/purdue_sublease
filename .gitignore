@@ -28,6 +28,9 @@ test-results/
 .env.production
 !.env.example
 
+# Certificates / keys
+*.pem
+
 # Prisma / local databases
 prisma/*.db
 prisma/*.db-journal
@@ -60,3 +63,5 @@ desktop.ini
 
 # Claude Code local settings
 .claude/settings.local.json
+
+/src/generated/prisma
